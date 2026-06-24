@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARC AI // Risk Console</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #121214;
+        }
+        .soft-ui-card {
+            background-color: #1E1E24;
+            border: 1px solid #3A3A3C;
+            box-shadow: 0px 10px 30px rgba(0,0,0,0.5);
+        }
+    </style>
+</head>
+<body class="min-h-screen text-white p-4 md:p-8 flex flex-col items-center justify-start">
+
+    <!-- Auth Protection Screen Modal Overlay -->
+    <div id="authOverlay" class="fixed inset-0 bg-[#121214] z-50 flex flex-col items-center justify-center p-4">
+        <div class="soft-ui-card rounded-[35px] p-8 max-w-md w-full text-center space-y-6">
+            <h1 class="text-3xl font-black text-[#00E5FF] tracking-wider">ARC AI</h1>
+            <p class="text-gray-400 text-sm">Welcome to the Premium Risk Guard Terminal. Please sign in to authenticate your account parameters.</p>
+            <button id="loginBtn" class="w-full py-4 bg-white text-black font-bold rounded-2xl hover:bg-gray-200 transition flex items-center justify-center space-x-2 shadow-lg">
+                <span>Sign In with Google</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Workspace Dashboard (Hidden Until Authenticated) -->
+    <div id="dashboardContainer" class="w-full max-w-6xl space-y-6 hidden">
+        
+        <!-- HEADER MODULE -->
+        <div class="w-full border border-[#3A3A3C] rounded-full px-8 py-4 bg-[#1E1E24] flex flex-col md:flex-row items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-3 h-3 bg-[#00E5FF] rounded-full animate-pulse"></div>
+                <span class="text-lg font-black tracking-wider text-[#00E5FF]">ARC AI // RISK TERMINAL</span>
+            </div>
+            <div class="flex items-center space-x-6 text-sm font-semibold text-gray-400 mt-2 md:mt-0">
+                <span class="text-white border-b-2 border-[#00E5FF] pb-1">Console</span>
+                <button id="logoutBtn" class="text-gray-500 hover:text-[#FF1744] transition">Disconnect</button>
+                <span id="userTierDisplay" class="bg-gradient-to-r from-yellow-500 to-amber-600 text-black text-[11px] font-black px-3 py-1 rounded-full uppercase tracking-wider">Annual Pass</span>
+            </div>
+        </div>
+
+        <!-- ACCOUNT BANNER ACCENT WRAP -->
+        <div class="w-full bg-gradient-to-br from-[#1E1E24] to-[#151518] border border-[#3A3A3C] rounded-[35px] p-6 md:p-8 relative flex flex-col md:flex-row justify-between items-start md:items-center min-h-[140px]">
+            <div class="flex items-center space-x-4 z-10">
+                <div class="w-12 h-12 bg-[#00E5FF]/10 rounded-full border border-[#00E5FF]/40 flex items-center justify-center text-xl">⚡</div>
+                <div>
+                    <p id="userGreeting" class="text-gray-400 text-sm font-medium">Loading session...</p>
+                    <h2 class="text-xl md:text-2xl font-bold tracking-tight text-white">Risk Command Dashboard</h2>
+                </div>
+            </div>
+            
+            <div class="mt-6 md:mt-0 text-left md:text-right z-10 flex items-center space-x-4">
+                <div class="p-4 bg-[#00E676]/10 rounded-2xl border border-[#00E676]/30 text-[#00E676] text-xl font-bold font-mono">$</div>
+                <div>
+                    <p class="text-gray-400 text-xs font-bold uppercase tracking-widest text-left md:text-right">Total Net P&L</p>
+                    <p id="totalPnlDisplay" class="text-3xl md:text-4xl font-black text-[#00E676] tracking-tight font-mono">+$0.00</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- METRICS ROW GRID -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- ACCOUNT BALANCES -->
+            <div class="soft-ui-card rounded-[28px] p-6 flex flex-col justify-between h-[180px]">
+                <div class="flex justify-between items-start">
+                    <p class="text-gray-400 text-xs font-bold uppercase tracking-wider">Account Capital</p>
+                    <span class="text-gray-600 text-xl">💳</span>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <span class="text-[10px] text-gray-400 block uppercase tracking-widest">Starting Bal</span>
+                        <span id="startBalance" class="text-lg font-bold font-mono text-white">$100,000</span>
+                    </div>
+                    <div>
+                        <span class="text-[10px] text-gray-400 block uppercase tracking-widest">Live Equity</span>
+                        <span id="liveEquity" class="text-lg font-bold font-mono text-[#00E5FF]">$100,000</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RISK PROTECTION MODES -->
+            <div class="soft-ui-card rounded-[28px] p-6 flex flex-col justify-between h-[180px]">
+                <div class="flex justify-between items-start">
+                    <p class="text-gray-400 text-xs font-bold uppercase tracking-wider">Risk Parameters</p>
+                    <span class="text-xl text-[#FF1744]">⚠️</span>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <span class="text-[10px] text-gray-400 block uppercase tracking-widest">Daily DD (%)</span>
+                        <span id="dailyDrawdown" class="text-lg font-bold font-mono text-[#00E676]">0.00%</span>
+                    </div>
+                    <div>
+                        <span class="text-[10px] text-gray-400 block uppercase tracking-widest">Daily Loss Cap</span>
+                        <span id="lossCap" class="text-lg font-bold font-mono text-white">$5,000</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DISCIPLINE LOCK MATRIX -->
+            <div class="soft-ui-card rounded-[28px] p-6 flex flex-col justify-between h-[180px]">
+                <div class="flex justify-between items-start">
+                    <p class="text-gray-400 text-xs font-bold uppercase tracking-wider">Discipline Matrix</p>
+                    <span class="text-gray-600 text-xl">🛡️</span>
+                </div>
+                <div class="flex items-center justify-between bg-[#121214] p-4 rounded-2xl border border-[#3A3A3C]">
+                    <div>
+                        <span class="text-[11px] font-bold text-gray-400 block uppercase tracking-wider">Consecutive Losses</span>
+                        <span id="breakerStatusText" class="text-[10px] text-[#00E676] font-semibold">Guard Status: Clear</span>
+                    </div>
+                    <div id="streakCounter" class="text-2xl font-black font-mono text-[#00E676] bg-[#00E676]/10 px-4 py-1 rounded-xl border border-[#00E676]/30">0</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- INPUT SUBMISSION MODULE -->
+        <div class="soft-ui-card rounded-[28px] p-6">
+            <h4 class="text-sm font-bold text-gray-300 uppercase tracking-wider mb-4">Log Execution Entry</h4>
+            <form id="tradeForm" class="grid grid-cols-2 md:grid-cols-6 gap-4">
+                <input type="text" id="assetInput" placeholder="Asset (e.g. XAUUSD)" class="bg-[#121214] border border-[#3A3A3C] p-3 rounded-xl text-sm focus:outline-none focus:border-[#00E5FF]" required>
+                <select id="directionInput" class="bg-[#121214] border border-[#3A3A3C] p-3 rounded-xl text-sm focus:outline-none focus:border-[#00E5FF]">
+                    <option value="BUY">BUY</option>
+                    <option value="SELL">SELL</option>
+                </select>
+                <input type="number" step="0.01" id="lotsInput" placeholder="Lot Size" class="bg-[#121214] border border-[#3A3A3C] p-3 rounded-xl text-sm focus:outline-none focus:border-[#00E5FF]" required>
+                <input type="number" step="0.01" id="entryInput" placeholder="Entry Price" class="bg-[#121214] border border-[#3A3A3C] p-3 rounded-xl text-sm focus:outline-none focus:border-[#00E5FF]" required>
+                <input type="number" step="0.01" id="pnlInput" placeholder="Net P&L ($)" class="bg-[#121214] border border-[#3A3A3C] p-3 rounded-xl text-sm focus:outline-none focus:border-[#00E5FF]" required>
+                <button type="submit" id="submitTradeBtn" class="bg-[#00E5FF] text-black font-bold rounded-xl text-sm hover:bg-[#00B2CC] transition col-span-2 md:col-span-1">Commit Log</button>
+            </form>
+        </div>
+
+        <!-- LIVE TRADING HISTORY TABLE LEDGER -->
+        <div class="soft-ui-card rounded-[28px] p-6">
+            <h4 class="text-md font-bold text-white mb-4">Execution Logs</h4>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm whitespace-nowrap">
+                    <thead>
+                        <tr class="text-gray-400 border-b border-[#3A3A3C]/40 text-xs font-bold uppercase tracking-wider">
+                            <th class="pb-3">Asset</th>
+                            <th class="pb-3">Direction</th>
+                            <th class="pb-3">Lots</th>
+                            <th class="pb-3">Entry Price</th>
+                            <th class="pb-3 text-right">Net P&L ($)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ledgerBody" class="divide-y divide-[#3A3A3C]/20 font-medium">
+                        <!-- Dynamic code injecting logs here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ========================================== -->
+    <!-- FIREBASE MODULE LOGIC COUPLING             -->
+    <!-- ========================================== -->
+    <script type="module">
+        // Inject modern Firebase Modular SDK variants using CDN
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { getFirestore, collection, addDoc, query, where, orderBy, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        // Your validated project settings
+        const firebaseConfig = {
+            apiKey: "AIzaSyD9EFjmpDjOgN5l1zfbpzRCXinIsbjzTqM",
+            authDomain: "arc-ai-356.firebaseapp.com",
+            projectId: "arc-ai-356",
+            storageBucket: "arc-ai-356.firebasestorage.app",
+            messagingSenderId: "245577809797",
+            appId: "1:245577809797:web:2d6e5f21ffcd39a13b0eec",
+            measurementId: "G-M9G4H69GX5"
+        };
+
+        // Instantiate App Modules
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const provider = new GoogleAuthProvider();
+
+        // UI Target Selectors
+        const authOverlay = document.getElementById('authOverlay');
+        const dashboardContainer = document.getElementById('dashboardContainer');
+        const loginBtn = document.getElementById('loginBtn');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const userGreeting = document.getElementById('userGreeting');
+        const tradeForm = document.getElementById('tradeForm');
+        const ledgerBody = document.getElementById('ledgerBody');
+        const totalPnlDisplay = document.getElementById('totalPnlDisplay');
+        const streakCounter = document.getElementById('streakCounter');
+        const breakerStatusText = document.getElementById('breakerStatusText');
+        const submitTradeBtn = document.getElementById('submitTradeBtn');
+        const liveEquity = document.getElementById('liveEquity');
+
+        // Authentication State Listener
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                authOverlay.classList.add('hidden');
+                dashboardContainer.classList.remove('hidden');
+                userGreeting.innerText = `Good Morning, ${user.displayName || 'Trader'}`;
+                loadTradeLedger(user.uid);
+            } else {
+                authOverlay.classList.remove('hidden');
+                dashboardContainer.classList.add('hidden');
+            }
+        });
+
+        // Trigger Login Flows
+        loginBtn.addEventListener('click', () => {
+            signInWithPopup(auth, provider).catch(err => console.error("Auth Issue: ", err));
+        });
+
+        // Trigger Disconnection Sessions
+        logoutBtn.addEventListener('click', () => signOut(auth));
+
+        // Submit New Logged Positions straight to Firestore Database
+        tradeForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const user = auth.currentUser;
+            if (!user) return;
+
+            const newTrade = {
+                userId: user.uid,
+                timestamp: new Date().toISOString(),
+                pair: document.getElementById('assetInput').value.toUpperCase(),
+                direction: document.getElementById('directionInput').value,
+                lotSize: parseFloat(document.getElementById('lotsInput').value),
+                entryPrice: parseFloat(document.getElementById('entryInput').value),
+                netPnL: parseFloat(document.getElementById('pnlInput').value)
+            };
+
+            try {
+                await addDoc(collection(db, "trades"), newTrade);
+                tradeForm.reset();
+            } catch (err) {
+                console.error("Database Write Error: ", err);
+            }
+        });
+
+        // Real-Time Query Stream & Metric Processing Pipeline
+        function loadTradeLedger(uid) {
+            const q = query(
+                collection(db, "trades"),
+                where("userId", "==", uid),
+                orderBy("timestamp", "desc")
+            );
+
+            onSnapshot(q, (snapshot) => {
+                let htmlOutput = "";
+                let accumulatedPnl = 0;
+                let negativeStreakCount = 0;
+                let calculatingStreak = true;
+
+                // Loop through documents returned by database streams
+                snapshot.forEach((doc) => {
+                    const data = doc.data();
+                    accumulatedPnl += data.netPnL;
+
+                    // Compute current consecutive losses streak sequence
+                    if (calculatingStreak) {
+                        if (data.netPnL < 0) {
+                            negativeStreakCount++;
+                        } else if (data.netPnL > 0) {
+                            calculatingStreak = false; // Streak broken by a profit window
+                        }
+                    }
+
+                    // Dynamically render layout markup rows matching reference guidelines
+                    const colorClass = data.netPnL >= 0 ? "text-[#00E676]" : "text-[#FF1744]";
+                    const badgeClass = data.direction === "BUY" ? "text-[#00E676] bg-[#00E676]/10" : "text-[#FF1744] bg-[#FF1744]/10";
+                    
+                    htmlOutput += `
+                        <tr class="hover:bg-white/5 transition">
+                            <td class="py-3.5 text-white font-bold">${data.pair}</td>
+                            <td class="py-3.5"><span class="${badgeClass} px-2.5 py-0.5 rounded-full text-xs font-bold">${data.direction}</span></td>
+                            <td class="py-3.5 font-mono text-gray-300">${data.lotSize}</td>
+                            <td class="py-3.5 font-mono text-gray-300">${data.entryPrice}</td>
+                            <td class="py-3.5 text-right font-bold ${colorClass} font-mono">${data.netPnL >= 0 ? '+' : ''}$${data.netPnL.toFixed(2)}</td>
+                        </tr>
+                    `;
+                });
+
+                // Update DOM metrics components dynamically
+                ledgerBody.innerHTML = htmlOutput || `<tr><td colspan="5" class="py-4 text-center text-gray-500">No trading logs on record. Begin by committing a log above.</td></tr>`;
+                
+                // Format Total P&L Text
+                totalPnlDisplay.innerText = `${accumulatedPnl >= 0 ? '+' : ''}$${accumulatedPnl.toFixed(2)}`;
+                totalPnlDisplay.className = `text-3xl md:text-4xl font-black tracking-tight font-mono ${accumulatedPnl >= 0 ? 'text-[#00E676]' : 'text-[#FF1744]'}`;
+                
+                // Update Balance Metrics Card
+                const baseline = 100000;
+                liveEquity.innerText = `$${(baseline + accumulatedPnl).toLocaleString()}`;
+
+                // Force Rule Enforcement Circuit Breaker
+                streakCounter.innerText = negativeStreakCount;
+                if (negativeStreakCount >= 3) {
+                    submitTradeBtn.disabled = true;
+                    submitTradeBtn.innerText = "LOCKED OUT";
+                    submitTradeBtn.className = "bg-[#FF1744]/20 text-[#FF1744] border border-[#FF1744]/40 font-bold rounded-xl text-sm cursor-not-allowed col-span-2 md:col-span-1";
+                    
+                    streakCounter.className = "text-2xl font-black font-mono text-[#FF1744] bg-[#FF1744]/10 px-4 py-1 rounded-xl border border-[#FF1744]/30 animate-pulse";
+                    breakerStatusText.innerText = "Circuit Breaker Active - Over-trading Detected";
+                    breakerStatusText.className = "text-[10px] text-[#FF1744] font-semibold";
+                } else {
+                    submitTradeBtn.disabled = false;
+                    submitTradeBtn.innerText = "Commit Log";
+                    submitTradeBtn.className = "bg-[#00E5FF] text-black font-bold rounded-xl text-sm hover:bg-[#00B2CC] transition col-span-2 md:col-span-1";
+                    
+                    streakCounter.className = "text-2xl font-black font-mono text-[#00E676] bg-[#00E676]/10 px-4 py-1 rounded-xl border border-[#00E676]/30";
+                    breakerStatusText.innerText = "Guard Status: Clear";
+                    breakerStatusText.className = "text-[10px] text-[#00E676] font-semibold";
+                }
+            });
+        }
+    </script>
+</body>
+</html>
